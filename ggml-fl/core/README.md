@@ -133,7 +133,7 @@ overflow-safe bounds, and non-overlapping same-buffer ranges, returning
   (no fallback).
 
 For provider-specific switches handled in `providers/<vendor>/`, see
-[README.md](../../README.md#provider-switches).
+[Runtime configuration](../../docs/en/runtime-configuration.md).
 
 ## Deferred Scope (Future Stages)
 
