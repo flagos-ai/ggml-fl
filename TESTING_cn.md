@@ -255,7 +255,7 @@ PY
 | K3 快速 CI | Host CI 通过后 | K3 真机执行核心检查、设备枚举和 `--quick`，无需模型 |
 | [K3 深度验收](.github/workflows/spacemit-acceptance.yml) | 推送到 `main` 或手动 | Qwen3 0.6B / 4B Q4_0，默认 TG128。推送时两档均用 `--fast-ppl`，手动可选模型并跑完整模式。有正式基线时另测回归 |
 
-两个主机平台均运行 `flagos-check-spacemit-exec-host`（同步错误与执行器复用）和 `flagos-check-spacemit-exec-spert`（模拟 SPERT、TCM 变化与启动失败）。主机构建启用两个模拟设备并找到 Python 3 时，`ctest -L flagos` 的 9 项检查包括 `flagos-check-spacemit-tool`，Host CI 未单独运行它。无 K3 时按[主机构建示例](README_cn.md#快速体验)运行 CTest 和 ADD，检查用例全部通过且能枚举两个模拟设备。
+两个主机平台均运行 `flagos-check-spacemit-exec-host`（同步错误与执行器复用）和 `flagos-check-spacemit-exec-spert`（模拟 SPERT、TCM 变化与启动失败）。主机构建启用两个模拟设备并找到 Python 3 时，`ctest -L flagos` 的 9 项检查包括 `flagos-check-spacemit-tool`，Host CI 未单独运行它。无 K3 时按[主机构建示例](https://cheng874.github.io/docs/ggml_fl_zh/getting_started/quick-start.html)运行 CTest 和 ADD，检查用例全部通过且能枚举两个模拟设备。
 
 ## 10. 记录与提交结果
 
