@@ -1,7 +1,5 @@
 # Quick start
 
-Check the requirements for your target. Without hardware, use the simulator to verify device discovery and operator dispatch. On real hardware, go directly to the build and run instructions for your provider. Installation to a prefix is optional.
-
 ## Validate device discovery and operator dispatch on the simulator
 
 This walkthrough uses the simulated host test build, so no accelerator hardware is needed. The K3 simulator and mock CoreX driver let you check device discovery and operator dispatch on Linux or macOS; use real hardware for performance measurements.
@@ -39,4 +37,4 @@ GGML_BACKEND_PATH="$PWD/build-host/bin/libggml-fl.so" \
 
 ## Build and run on real hardware
 
-With hardware available, you can skip the simulator and follow the SpacemiT K3 or Iluvatar BI-V150 instructions in [Installation](install.md).
+Once device discovery and operator dispatch are verified on the simulator, build for your target as described in [Installation](install.md) — SpacemiT K3 or Iluvatar BI-V150. You can skip the simulator if you have hardware.

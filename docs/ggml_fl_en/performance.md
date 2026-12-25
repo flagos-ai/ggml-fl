@@ -4,7 +4,7 @@ ggml-fl v0.1.0 hardware acceptance covered cloud SpacemiT K3 only. The Iluvatar 
 
 ## ggml-fl v0.1.0 on cloud SpacemiT K3
 
-The FlagOS 2.3 measurements on 2026-12-22 used ggml-fl revision `5e89a45`, SPERT 0.7.2 and llama.cpp `b13186`. The quick suite passed 59/59 checks and the separate model checks passed 60/60 across four models. Both 4B runs checked cache behavior and four-slot functionality, leaving concurrent performance unmeasured; the original model acceptance runs skipped cache and server checks for both 35B variants. The single-slot measurements below were separate.
+Measured 2026-12-22 with ggml-fl `5e89a45`, SPERT 0.7.2 and `llama.cpp b13186`. The quick suite passed 59/59 checks and the separate model checks passed 60/60 across four models. Both 4B runs checked cache behavior and four-slot functionality, leaving concurrent performance unmeasured; the original model acceptance runs skipped cache and server checks for both 35B variants. The single-slot measurements below were separate.
 
 **Throughput gain over stock `llama.cpp` on the same board's CPU.** `llama-bench` used eight threads, Flash Attention and an empty context with three repetitions and microbatch 128. PP128 processes 128 prompt tokens. TG32 generates 32 tokens in a separate test. Both sides used `-lm none` for 4B and lazy mmap for 35B.
 
@@ -15,7 +15,7 @@ The FlagOS 2.3 measurements on 2026-12-22 used ggml-fl revision `5e89a45`, SPERT
 | `Qwen3.6-35B-A3B-UD-Q4_K_M` | +674.46% | +119.13% |
 | `Qwen_Qwen3.6-35B-A3B-Q4_0` | +599.50% | +143.02% |
 
-**4B throughput gains over CPU by starting depth.** Each variant passed 6/6 checks in a separate `spacemit_check.py --depth` run. Each side used microbatch 512 with one sample per cell. Depth `d` counts tokens already in context. Generation slowed on both sides at greater depth, more sharply on CPU.
+**4B throughput gains over CPU by starting depth.** Each variant passed 6/6 checks in a separate depth run. Each side used microbatch 512 with one sample per cell. Depth `d` counts tokens already in context. Generation slowed on both sides at greater depth, more sharply on CPU.
 
 | 4B quantization | TG32 d0 | TG32 d1024 | TG32 d4096 | PP512 d4096 |
 | --- | ---: | ---: | ---: | ---: |
@@ -24,9 +24,9 @@ The FlagOS 2.3 measurements on 2026-12-22 used ggml-fl revision `5e89a45`, SPERT
 
 **Throughput vs FlagOS `afcde02`.** Nine depth-zero `llama-bench` comparisons covered four variants with lazy mmap. On 4B, `Q4_0` PP512 rose 8.41% and `Q4_K_M` PP128 rose 17.29%. TG32 was effectively flat (+0.27% and −0.08%, respectively). On 35B, PP128 rose 26.07% for `UD-Q4_K_M` and 11.23% for `Q4_0`.
 
-**Process time.** In a separate 35B `Q4_0` probe, time outside the timed PP128 sample averaged 49.7 s on `afcde02` and 57.9 s on `5e89a45`. The cause is still unknown.
+**Process time.** In a separate 35B `Q4_0` probe, time outside the timed PP128 sample averaged 49.7 s on `afcde02` and 57.9 s on `5e89a45`. The cause remains open.
 
-**4B `Q4_K_M` quality.** In the four-chunk acceptance run, forced and automatic Flash Attention each triggered a PPL warning (+2.82% vs CPU). Mean batch KLD was 0.040083. Both metrics met the +5% and 0.05 limits. Fast mode skipped single-token KLD. A separate eight-chunk check covered microbatches of 512 and 1. At 512, PPL on `5e89a45` was +1.62% relative to the CPU's final PPL (10.4350) and +3.53% relative to the KL tool's reconstructed reference (10.242750). The acceptance script uses the CPU's final PPL as its denominator.
+**4B `Q4_K_M` quality.** In the four-chunk acceptance run, forced and automatic Flash Attention each triggered a PPL warning (+2.82% vs CPU). Mean batch KLD was 0.040083. Both metrics met the +5% and 0.05 limits. Fast mode skipped single-token KLD. A separate eight-chunk check covered microbatches of 512 and 1. At 512, PPL on `5e89a45` was +1.62% relative to the CPU's final PPL (10.4350) and +3.53% relative to the KL tool's reconstructed reference (10.242750); the acceptance script uses the CPU's final PPL as its denominator.
 
 **Single-slot HTTP serving, absolute results.** Both 4B variants completed the full prompt grid. The first two metrics use 512 fresh tokens, with server prompt time for throughput and client time to first data for TTFT. Decode adds four fresh tokens to each cached depth and generates 128 tokens. Each cell reports the median of three runs.
 
@@ -35,7 +35,7 @@ The FlagOS 2.3 measurements on 2026-12-22 used ggml-fl revision `5e89a45`, SPERT
 | Q4_0 | 281.64 | 1819.43 | 11.68 / 10.01 / 7.91 |
 | Q4_K_M | 242.78 | 2110.51 | 10.03 / 8.77 / 7.12 |
 
-With 4096 cached tokens and 110 new tokens, median time to first data was 1304.34 ms for `Q4_0` and 1422.77 ms for `Q4_K_M`. Both exceeded the tool's 1 s target. Each 35B variant handled just two short requests at d0 with four fresh tokens and 32 generated tokens. These runs did not vary prompt length or measure concurrent throughput. Five supplemental functional checks are separate from model acceptance.
+With 4096 cached tokens and 110 new tokens, both variants exceeded the tool's 1 s target for first data (medians of 1304.34 and 1422.77 ms). Each 35B variant handled just two short requests at d0 with four fresh tokens and 32 generated tokens; 35B prompt lengths were not swept and concurrent throughput was not measured. Five supplemental functional checks are separate from model acceptance.
 
 ## Historical SpacemiT K3 results
 
