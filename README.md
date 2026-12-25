@@ -325,6 +325,8 @@ Full results, reproduction commands and earlier K3 serving and acceptance runs a
 
 The full user manual — getting started, overview, user guide, release notes and reference — is published at <https://cheng874.github.io/docs/ggml_fl_en/index.html>.
 
+The manual’s Markdown sources are in [`docs/ggml_fl_en/`](docs/ggml_fl_en/) (English) and [`docs/ggml_fl_zh/`](docs/ggml_fl_zh/) (Chinese).
+
 ---
 
 # Community

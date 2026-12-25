@@ -336,6 +336,8 @@ cmake --install "$build" --prefix "$prefix"
 
 完整用户手册——快速入门、概览、用户指南、发布说明与参考资料——发布在 <https://cheng874.github.io/docs/ggml_fl_zh/index.html>。
 
+用户手册的 Markdown 源文件位于 [`docs/ggml_fl_zh/`](docs/ggml_fl_zh/)（中文）和 [`docs/ggml_fl_en/`](docs/ggml_fl_en/)（英文）。
+
 ---
 
 # 社区
