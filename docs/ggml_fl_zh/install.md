@@ -1,21 +1,12 @@
 # 安装
 
-`ggml-fl` 以树外（out-of-tree）方式构建：先克隆仓库并拉取未修改的 `llama.cpp` 子模块（固定在发布标签 `v1.2.0`，即 `b13368`），再用 CMake 打开所需厂商的开关。无需加速卡硬件时，可先按[快速开始](quick-start.md)完成模拟主机测试构建，再按本节构建目标平台。
+`ggml-fl` 以树外（out-of-tree）方式构建：先克隆仓库并拉取未修改的 `llama.cpp` 子模块（固定在发布标签 `v1.2.0`，即 `b13368`），再用 CMake 打开所需厂商的开关。请按目标设备选择下方步骤。无需真机时可使用[快速开始](quick-start.md)。
 
-## 前提条件——安装 `libggml-fl.so`
-
-只安装后端及其插件到指定前缀：
+请先确认目标平台的[依赖要求](requirements.md)。首次使用时，先克隆仓库并初始化子模块。已完成此步骤的用户可直接在仓库根目录运行后续命令。
 
 ```bash
-cmake --install build-spacemit/ggml-fl --prefix /path/to/prefix
-```
-
-该命令安装 `libggml-fl.so`、已启用的 `libflagos-provider-*.{so,dylib}` 插件（并列安装于同目录）及 FlagOS 公开头文件。将 `GGML_BACKEND_PATH` 指向已安装的库，用目标构建的工具重复模拟器部分的检查：
-
-```bash
-export GGML_BACKEND_PATH="/path/to/prefix/lib/libggml-fl.so"
-./build-spacemit/bin/llama-bench --list-devices
-./build-spacemit/bin/test-backend-ops test -b FlagOS:SpacemiT:0
+git clone --recurse-submodules https://github.com/flagos-ai/ggml-fl.git
+cd ggml-fl
 ```
 
 ## SpacemiT K3
@@ -49,21 +40,7 @@ GGML_BACKEND_PATH="$PWD/build-spacemit/bin/libggml-fl.so" \
 
 ## Iluvatar BI-V150
 
-Iluvatar 的 CoreX 厂商插件仍在开发中（WIP）：本轮仅用主机模拟驱动验证 CoreX 集成。离线编译并自动调优 FlagGems AOT 算子包是构建的前提条件，之后再编译并运行 `ggml-fl`。
-
-**前提条件——编译并自动调优 FlagGems (`_iluvatar`) AOT 算子包：**
-
-```bash
-# 在预装 FlagOS CoreX 4.5.0 固定版本运行时的容器中激活环境：
-unset PYTHONPATH && source /opt/flagos-venv/bin/activate && export PYTHONPATH=/opt/flagtree
-
-python ggml-fl/providers/iluvatar/tools/compile_kernels.py \
-  --flaggems-ext-src <path-to-FlagGems-vllm> \
-  --autotune-mode multi-config --autotune-top-k 3 \
-  --out-dir "$HOME/flagos-iluvatar-kernels" --verify
-```
-
-如需从本地 FlagGems 源码树编译而非已安装包，可追加 `--flaggems-src /path/to/FlagGems`；如不需要扩展仓库中的 `GATED_DELTA_NET` 与 MoE `moe_align_block_size` 算子，可省略 `--flaggems-ext-src`；如需生成更轻量的单配置离线包，可将 `--autotune-mode multi-config --autotune-top-k 3`（为每个形状桶产出 Top-K `.cubin` 供运行时 `GGML_FLAGOS_AUTOTUNE=on` 通过 `cuEvent` 择优）改为 `--autotune-mode offline`；可传入 `--no-runtime-dim-shim` 关闭实验性动态维度 AST 适配层；若需在已有算子包上增量重编指定算子族，可传入 `--filter-id <前缀1,前缀2> --update-bundle`。该命令会生成 `$HOME/flagos-iluvatar-kernels/iluvatar/ivcore11/manifest.json`（`schema_version: 2`）及带 SHA-256 校验的 `.cubin` 产物，并通过 `--verify` 在真机 GPU 上比对 PyTorch 参考结果。按 `multi-config top-k=3` 实测的算子包（基于 `flag_gems==5.3.5` + `FlagGems-vllm` + `providers/iluvatar/tools/kernels/` 构建）包含 `2,812` 个 kernel；当前 FlagOS `iluvatar-corex4.5.0` 容器自带 `flag_gems==5.4.0`。
+Iluvatar 的 CoreX 厂商插件仍在开发中（WIP）：本轮仅用主机模拟驱动验证 CoreX 集成。后端可独立编译。真机推理前需准备兼容的 AOT 算子包。
 
 **1. 编译：** 编译启用 Iluvatar 厂商插件的 `ggml-fl`：
 
@@ -78,7 +55,21 @@ cmake --build build-iluvatar --target \
   test-backend-ops llama-bench llama-completion llama-perplexity llama-server
 ```
 
-**2. 运行：**
+**2. 编译并自动调优 FlagGems (`_iluvatar`) AOT 算子包：**
+
+```bash
+# 在预装 FlagOS CoreX 4.5.0 固定版本运行时的容器中激活环境：
+unset PYTHONPATH && source /opt/flagos-venv/bin/activate && export PYTHONPATH=/opt/flagtree
+
+python ggml-fl/providers/iluvatar/tools/compile_kernels.py \
+  --flaggems-ext-src "/path/to/FlagGems-vllm" \
+  --autotune-mode multi-config --autotune-top-k 3 \
+  --out-dir "$HOME/flagos-iluvatar-kernels" --verify
+```
+
+如需从本地 FlagGems 源码树编译而非已安装包，可追加 `--flaggems-src /path/to/FlagGems`；如不需要扩展仓库中的 `GATED_DELTA_NET` 与 MoE `moe_align_block_size` 算子，可省略 `--flaggems-ext-src`；如需生成更轻量的单配置离线包，可将 `--autotune-mode multi-config --autotune-top-k 3`（为每个形状桶产出 Top-K `.cubin` 供运行时 `GGML_FLAGOS_AUTOTUNE=on` 通过 `cuEvent` 择优）改为 `--autotune-mode offline`；可传入 `--no-runtime-dim-shim` 关闭实验性动态维度 AST 适配层；若需在已有算子包上增量重编指定算子族，可传入 `--filter-id <前缀1,前缀2> --update-bundle`。该命令会生成 `$HOME/flagos-iluvatar-kernels/iluvatar/ivcore11/manifest.json`（`schema_version: 2`）及带 SHA-256 校验的 `.cubin` 产物，并通过 `--verify` 在真机 GPU 上比对 PyTorch 参考结果。按 `multi-config top-k=3` 实测的算子包（基于 `flag_gems==5.3.5` + `FlagGems-vllm` + `providers/iluvatar/tools/kernels/` 构建）包含 `2,812` 个 kernel；当前 FlagOS `iluvatar-corex4.5.0` 容器自带 `flag_gems==5.4.0`。
+
+**3. 运行：**
 
 通过 `GGML_FLAGOS_KERNEL_DIR` 指定编译好的算子包根目录（或将算子包放置在 `<prefix>/share/ggml/flagos/iluvatar/ivcore11/` 下，安装后的插件会自动相对路径发现 `manifest.json`）：
 
@@ -91,18 +82,29 @@ export GGML_FLAGOS_KERNEL_DIR="$HOME/flagos-iluvatar-kernels"
 ./build-iluvatar/bin/llama-completion -m /path/to/model.gguf -ngl 999 -p "Hello" -n 64
 ```
 
-## 安装到指定前缀
+## 可选：安装到指定前缀
 
-对于 Iluvatar，将编译好的 AOT 算子包放入 `/path/to/prefix/share/ggml/flagos/iluvatar/<arch>/` 后，已安装的插件无需设置 `GGML_FLAGOS_KERNEL_DIR` 即可自动定位 `manifest.json`。
-
-若只安装后端及其插件——`libggml-fl.so`、已启用的 `libflagos-provider-*.{so,dylib}` 插件（并列安装于同目录）及 FlagOS 公开头文件，不含 `llama.cpp` 工具——可把 `ggml-fl` 子目录作为安装组件传入：
+可直接从构建目录运行。如需安装后端、已启用的插件和公开头文件，请先完成对应平台的编译，再选择下方的构建目录。
 
 ```bash
-cmake --install build-spacemit/ggml-fl --prefix /path/to/prefix
+build=build-spacemit  # BI-V150: build=build-iluvatar
+prefix="$HOME/.local/ggml-fl"
+cmake --install "$build/ggml-fl" --prefix "$prefix"
 ```
 
-如需将 `llama.cpp` 与 `ggml-fl` 一同安装，请先编译全部目标（或配置 `-DLLAMA_TESTS_INSTALL=OFF`），再执行：
+默认情况下，后端和插件一同安装到 `bin/`。使用对应构建目录中的工具检查已安装的后端。
 
 ```bash
-cmake --install build-spacemit --prefix /path/to/prefix
+export GGML_BACKEND_PATH="$prefix/bin/libggml-fl.so"
+"$build/bin/llama-bench" --list-devices
+```
+
+使用 Iluvatar 时，请保留 `GGML_FLAGOS_KERNEL_DIR` 设置，或将算子包中 `iluvatar/ivcore11/` 目录下的文件复制到 `$prefix/share/ggml/flagos/iluvatar/ivcore11/`，供已安装的插件查找 `manifest.json`。
+
+如需同时安装 llama.cpp 工具，请在同一个已配置的构建目录中启用工具安装并编译全部目标。
+
+```bash
+cmake -S . -B "$build" -DLLAMA_TOOLS_INSTALL=ON -DLLAMA_TESTS_INSTALL=OFF
+cmake --build "$build"
+cmake --install "$build" --prefix "$prefix"
 ```

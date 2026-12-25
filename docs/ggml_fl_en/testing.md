@@ -1,6 +1,6 @@
 # Testing
 
-Hardware testing targets cloud SpacemiT K3 with SPERT 0.7.2 and stock `llama.cpp` `b13186`. The Iluvatar CoreX provider is still a work in progress (WIP) and was checked with the host mock driver in this round.
+The current checkout pins llama.cpp `v1.2.0` (`b13368`). The original FlagOS 2.3 acceptance run used cloud SpacemiT K3 with SPERT 0.7.2 and stock llama.cpp `b13186`. The Iluvatar CoreX provider is still a work in progress (WIP) and was checked with the host mock driver in this round.
 
 Both providers ship acceptance harnesses that run operator checks, compare perplexity and KLD against CPU results, check multi-slot `llama-server` responses and measure throughput. The scripts use only Python's standard library. The K3 script checks the loaded plugin path; the Iluvatar script also checks library dependencies. Verify exported symbols separately.
 

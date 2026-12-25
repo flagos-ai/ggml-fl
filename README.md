@@ -48,7 +48,7 @@ The architectural contract is the **plugin boundary**: `libggml-fl.so` links zer
 
 # Features
 
-ggml-fl provides the capabilities below; each is covered in detail on the manual's [Features](https://cheng874.github.io/docs/ggml_fl_en/overview/features.html) page.
+ggml-fl provides the capabilities below; each is covered in detail on the manual's [Features](docs/ggml_fl_en/features.md) page.
 
 - **Drop-in backend for stock llama.cpp**
 - **Plugin boundary with zero vendor SDKs in the core**
@@ -83,11 +83,11 @@ ggml-fl loads standard GGUF files through `llama.cpp`; which architectures run o
 | Qwen4-35B-A3B | QSA + hybrid GDN + MoE | `Q4_0`, `Q4_K_M` | SpacemiT K3 | Measured; MTP replay functional at `splits = 1` |
 | OLMoE-1B-7B | MoE | `Q4_0` | Iluvatar BI-V150 | Measured |
 
-Dense, hybrid GDN and MoE graphs are all covered; models outside this list run wherever the operators they need are implemented, with the remaining operators executing on `ggml-cpu`. Weight types, SpacemiT K3 load-time weight conversion and operator coverage are on the manual's [Supported hardware, models and operators](https://cheng874.github.io/docs/ggml_fl_en/overview/supported-hardware.html) page.
+Dense, hybrid GDN and MoE graphs are all covered; models outside this list run wherever the operators they need are implemented, with the remaining operators executing on `ggml-cpu`. Weight types, SpacemiT K3 load-time weight conversion and operator coverage are on the manual's [Supported hardware, models and operators](docs/ggml_fl_en/supported-hardware.md) page.
 
 # Getting Started
 
-ggml-fl builds out of tree against an unmodified `llama.cpp` checkout and installs as a ggml backend plus one plugin per hardware provider. Start with the requirements for your target, try the simulated host test build without accelerator hardware, then build and install for real hardware.
+Check the requirements for your target. Without hardware, use the simulator to verify device discovery and operator dispatch. On real hardware, go directly to the build and run instructions for your provider. Installation to a prefix is optional.
 
 ## Requirements
 
@@ -108,7 +108,7 @@ ggml-fl builds out of tree against an unmodified `llama.cpp` checkout and instal
 | --- | --- |
 | GCC | GCC >= 15 with SpacemiT IME2 instructions (`-march=rv64gcv_zfh_zvfh_zba_zicbop_xsmtvdotii`). |
 | spine-runtime | [SpacemiT spine-runtime 0.7.2](https://github.com/spacemit-com/spine-runtime/releases/tag/0.7.2) (`libspert`) for ggml-fl v0.1.0. Earlier tests also used `0.6.3`. |
-| `FLAGOS_SPACEMIT_SPERT_DIR` | Set to the SDK installation prefix. The build example assumes you extracted the Linux riscv64 SDK under `$HOME`; for a system installation, set it to the prefix, such as `/usr/local`. |
+| `FLAGOS_SPACEMIT_SPERT_DIR` | Set to the SDK installation prefix. The build example assumes you extracted the Linux riscv64 SDK under `$HOME`; for a system installation, set it to the prefix, such as `/usr/local`. See [SDK download and verification](TESTING.md#2-environment-setup). |
 | Mutually exclusive option | Do not combine `GGML_FLAGOS_SPACEMIT=ON` with `GGML_CPU_RISCV64_SPACEMIT=ON` in the same build: both claim K3 TCM resources. |
 
 **Iluvatar BI-V150 (WIP)**
@@ -120,14 +120,18 @@ ggml-fl builds out of tree against an unmodified `llama.cpp` checkout and instal
 | Kernel build environment | A Python environment on the CoreX host with [FlagTree](https://github.com/flagos-ai/FlagTree), [FlagGems](https://github.com/flagos-ai/FlagGems) (`_iluvatar` backend; optionally `FlagGems-vllm` for `GATED_DELTA_NET` and MoE routing) and PyTorch, used to compile and autotune the offline AOT `.cubin` kernel bundle via `triton.compile`. |
 | Pinned runtime | Matching the [FlagOS `iluvatar-corex4.5.0` runtime](https://flagos-ai.github.io/release-info/runtime/iluvatar-corex4.5.0/): `torch==2.10.0+corex.4.5.0`, `flag_gems==5.4.0`, `flagtree==0.7.1a1+iluvatar3.6` / `triton==3.6.0`, or upstream `FlagGems` `master`. |
 
+For either the simulator or a hardware build, clone the repository with its submodules. Run the remaining commands from the repository root.
+
+```bash
+git clone --recurse-submodules https://github.com/flagos-ai/ggml-fl.git
+cd ggml-fl
+```
+
 ## Validate device discovery and operator dispatch on the simulator
 
 This walkthrough uses the simulated host test build, so no accelerator hardware is needed. The K3 simulator and mock CoreX driver let you check device discovery and operator dispatch on Linux or macOS; use real hardware for performance measurements.
 
 ```bash
-git clone --recurse-submodules https://github.com/flagos-ai/ggml-fl.git
-cd ggml-fl
-
 cmake -S . -B build-host -DCMAKE_BUILD_TYPE=Release \
   -DGGML_FLAGOS_SPACEMIT=ON  -DFLAGOS_SPACEMIT_HOST_TEST_DEVICE=ON \
   -DGGML_FLAGOS_ILUVATAR=ON  -DFLAGOS_ILUVATAR_HOST_TEST_DEVICE=ON
@@ -157,27 +161,11 @@ GGML_BACKEND_PATH="$PWD/build-host/bin/libggml-fl.so" \
 
 ## Build and run on real hardware
 
-Once device discovery and operator dispatch are verified on the simulator, build for your target as described in [Installation](#installation) — SpacemiT K3 or Iluvatar BI-V150.
+With hardware available, you can skip the simulator and follow the SpacemiT K3 or Iluvatar BI-V150 instructions in [Installation](#installation).
 
 ## Installation
 
-`ggml-fl` is an out-of-tree superbuild: it integrates the unmodified `llama.cpp/` submodule (pinned to release tag `v1.2.0`, `b13368`) and the `ggml-fl/` sources, and produces `libggml-fl.so` together with the enabled `libflagos-provider-*.{so,dylib}` plugins. Build the host test configuration first if you have no accelerator hardware — see the quick start above — then build for your target.
-
-### Prerequisite — install `libggml-fl.so`.
-
-Install only the backend and its plugins to a prefix:
-
-```bash
-cmake --install build-spacemit/ggml-fl --prefix /path/to/prefix
-```
-
-This installs `libggml-fl.so`, the enabled `libflagos-provider-*.{so,dylib}` plugins (placed side by side), and the FlagOS public headers. Point `GGML_BACKEND_PATH` at the installed library and repeat the simulator checks with the target build's tools:
-
-```bash
-export GGML_BACKEND_PATH="/path/to/prefix/lib/libggml-fl.so"
-./build-spacemit/bin/llama-bench --list-devices
-./build-spacemit/bin/test-backend-ops test -b FlagOS:SpacemiT:0
-```
+`ggml-fl` is an out-of-tree superbuild: it integrates the unmodified `llama.cpp/` submodule (pinned to release tag `v1.2.0`, `b13368`) and the `ggml-fl/` sources, and produces `libggml-fl.so` together with the enabled `libflagos-provider-*.{so,dylib}` plugins. Choose the instructions for your device. You can run directly from the build directory.
 
 ### SpacemiT K3
 
@@ -210,21 +198,7 @@ GGML_BACKEND_PATH="$PWD/build-spacemit/bin/libggml-fl.so" \
 
 ### Iluvatar BI-V150
 
-The Iluvatar CoreX provider for BI-V150 is a work in progress (WIP): this round used a mock CoreX driver on the host. Compiling and autotuning the FlagGems AOT kernel bundle offline is a prerequisite to the build, after which `ggml-fl` is built and run.
-
-**Prerequisite — compile and autotune the FlagGems (`_iluvatar`) AOT kernel bundle:**
-
-```bash
-# In a container with the pinned FlagOS CoreX 4.5.0 runtime, activate the environment:
-unset PYTHONPATH && source /opt/flagos-venv/bin/activate && export PYTHONPATH=/opt/flagtree
-
-python ggml-fl/providers/iluvatar/tools/compile_kernels.py \
-  --flaggems-ext-src <path-to-FlagGems-vllm> \
-  --autotune-mode multi-config --autotune-top-k 3 \
-  --out-dir "$HOME/flagos-iluvatar-kernels" --verify
-```
-
-Pass `--flaggems-src /path/to/FlagGems` to compile from a local FlagGems source checkout instead of the installed package; omit `--flaggems-ext-src` when the extension kernels (`GATED_DELTA_NET` and MoE `moe_align_block_size`) are not needed; use `--autotune-mode offline` for a smaller single-config bundle instead of `--autotune-mode multi-config --autotune-top-k 3` (which emits Top-K `.cubin` per shape bucket for runtime selection through `cuEvent` with `GGML_FLAGOS_AUTOTUNE=on`); pass `--no-runtime-dim-shim` to disable the experimental runtime-dim AST adapter; or pass `--filter-id <prefix1,prefix2> --update-bundle` to rebuild selected kernel families in an existing bundle. This writes `$HOME/flagos-iluvatar-kernels/iluvatar/ivcore11/manifest.json` (`schema_version: 2`) and the SHA-256 verified `.cubin` artifacts, and `--verify` compares the compiled kernels against PyTorch reference outputs on the GPU. The measured `multi-config top-k=3` bundle (built on `flag_gems==5.3.5` + `FlagGems-vllm` + `providers/iluvatar/tools/kernels/`) contains `2,812` kernels; current FlagOS `iluvatar-corex4.5.0` containers ship `flag_gems==5.4.0`.
+The Iluvatar CoreX provider for BI-V150 is a work in progress (WIP): this round used a mock CoreX driver on the host. You can build the provider independently. Prepare a compatible AOT kernel bundle before running inference on BI-V150.
 
 **1. Build:** build `ggml-fl` with the Iluvatar provider enabled:
 
@@ -239,7 +213,21 @@ cmake --build build-iluvatar --target \
   test-backend-ops llama-bench llama-completion llama-perplexity llama-server
 ```
 
-**2. Run:** point `GGML_FLAGOS_KERNEL_DIR` at the compiled bundle root (or place the bundle under `<prefix>/share/ggml/flagos/iluvatar/ivcore11/`, where the installed plugin discovers `manifest.json` relative to itself):
+**2. Compile and autotune the FlagGems (`_iluvatar`) AOT kernel bundle:**
+
+```bash
+# In a container with the pinned FlagOS CoreX 4.5.0 runtime, activate the environment:
+unset PYTHONPATH && source /opt/flagos-venv/bin/activate && export PYTHONPATH=/opt/flagtree
+
+python ggml-fl/providers/iluvatar/tools/compile_kernels.py \
+  --flaggems-ext-src "/path/to/FlagGems-vllm" \
+  --autotune-mode multi-config --autotune-top-k 3 \
+  --out-dir "$HOME/flagos-iluvatar-kernels" --verify
+```
+
+Pass `--flaggems-src /path/to/FlagGems` to compile from a local FlagGems source checkout instead of the installed package; omit `--flaggems-ext-src` when the extension kernels (`GATED_DELTA_NET` and MoE `moe_align_block_size`) are not needed; use `--autotune-mode offline` for a smaller single-config bundle instead of `--autotune-mode multi-config --autotune-top-k 3` (which emits Top-K `.cubin` per shape bucket for runtime selection through `cuEvent` with `GGML_FLAGOS_AUTOTUNE=on`); pass `--no-runtime-dim-shim` to disable the experimental runtime-dim AST adapter; or pass `--filter-id <prefix1,prefix2> --update-bundle` to rebuild selected kernel families in an existing bundle. This writes `$HOME/flagos-iluvatar-kernels/iluvatar/ivcore11/manifest.json` (`schema_version: 2`) and the SHA-256 verified `.cubin` artifacts, and `--verify` compares the compiled kernels against PyTorch reference outputs on the GPU. The measured `multi-config top-k=3` bundle (built on `flag_gems==5.3.5` + `FlagGems-vllm` + `providers/iluvatar/tools/kernels/`) contains `2,812` kernels; current FlagOS `iluvatar-corex4.5.0` containers ship `flag_gems==5.4.0`.
+
+**3. Run:** point `GGML_FLAGOS_KERNEL_DIR` at the compiled bundle root (or place the bundle under `<prefix>/share/ggml/flagos/iluvatar/ivcore11/`, where the installed plugin discovers `manifest.json` relative to itself):
 
 ```bash
 export GGML_BACKEND_PATH="$PWD/build-iluvatar/bin/libggml-fl.so"
@@ -250,17 +238,34 @@ export GGML_FLAGOS_KERNEL_DIR="$HOME/flagos-iluvatar-kernels"
 ./build-iluvatar/bin/llama-completion -m /path/to/model.gguf -ngl 999 -p "Hello" -n 64
 ```
 
-### Install to a prefix
+### Optional installation to a prefix
 
-For Iluvatar, placing the compiled AOT kernel bundle under `/path/to/prefix/share/ggml/flagos/iluvatar/<arch>/` lets the installed plugin locate `manifest.json` without setting `GGML_FLAGOS_KERNEL_DIR`. To install only the backend and its plugins — without the `llama.cpp` tools — pass the `ggml-fl` subdirectory as the install component: `cmake --install build-spacemit/ggml-fl --prefix /path/to/prefix`.
-
-To install `llama.cpp` and `ggml-fl` together, build all targets first (or configure with `-DLLAMA_TESTS_INSTALL=OFF`) and run:
+You can run directly from the build directory. To install the backend, enabled plugins and public headers after building, choose the matching build directory below.
 
 ```bash
-cmake --install build-spacemit --prefix /path/to/prefix
+build=build-spacemit  # BI-V150: build=build-iluvatar
+prefix="$HOME/.local/ggml-fl"
+cmake --install "$build/ggml-fl" --prefix "$prefix"
 ```
 
-Core and provider switches are listed in the manual's [Runtime configuration](https://cheng874.github.io/docs/ggml_fl_en/user_guide/runtime-configuration.html); acceptance harnesses and pass criteria are in [TESTING.md](TESTING.md).
+The default installation places the backend and plugins together in `bin/`. Use the matching build’s tools to check the installed backend.
+
+```bash
+export GGML_BACKEND_PATH="$prefix/bin/libggml-fl.so"
+"$build/bin/llama-bench" --list-devices
+```
+
+For Iluvatar, keep `GGML_FLAGOS_KERNEL_DIR` set or copy the contents of the bundle’s `iluvatar/ivcore11/` directory to `$prefix/share/ggml/flagos/iluvatar/ivcore11/` so the installed plugin can find `manifest.json`.
+
+To also install the llama.cpp tools, enable tool installation and build all targets in the same configured directory.
+
+```bash
+cmake -S . -B "$build" -DLLAMA_TOOLS_INSTALL=ON -DLLAMA_TESTS_INSTALL=OFF
+cmake --build "$build"
+cmake --install "$build" --prefix "$prefix"
+```
+
+Core and provider switches are listed in the manual's [Runtime configuration](docs/ggml_fl_en/runtime-configuration.md); acceptance harnesses and pass criteria are in [TESTING.md](TESTING.md).
 
 # Performance
 
@@ -308,11 +313,11 @@ Historical `llama-server` measurements (2026-12) on BI-V150 hardware (`ivcore11`
 | `Qwen3-4B-f16` | `1` | `180.8 / 885.1 / 12,176.2 ms` | `20.77 / 22.48 / 39.63 ms` | **48.14 / 25.24 t/s** | **47.77 / 19.42 t/s** | `12,972 MiB` |
 | `Qwen3-4B-f16` | `2` | `701.3 / 1,046.5 / 12,479.5 ms` | `24.87 / 28.39 / 60.78 ms` | **40.20 / 13.77 t/s** | **78.30 / 23.41 t/s** | `17,760 MiB` |
 
-Full results, reproduction commands and earlier K3 serving and acceptance runs are in the manual's [Performance](https://cheng874.github.io/docs/ggml_fl_en/user_guide/performance.html) page and in the repository reports: [K3 benchmarks](docs/spacemit-k3-benchmarks.md), [BI-V150 benchmarks](docs/iluvatar-biv150-benchmarks.md), [K3 model results](docs/spacemit-qwen4-results.md).
+Full results, reproduction commands and earlier K3 serving and acceptance runs are in the manual's [Performance](docs/ggml_fl_en/performance.md) page and in the repository reports: [K3 benchmarks](docs/spacemit-k3-benchmarks.md), [BI-V150 benchmarks](docs/iluvatar-biv150-benchmarks.md), [K3 model results](docs/spacemit-qwen4-results.md).
 
 # Documentation
 
-The full user manual — getting started, overview, user guide, release notes and reference — is published at <https://cheng874.github.io/docs/ggml_fl_en/index.html>.
+See the [full user manual](docs/ggml_fl_en/index.md) for getting started, usage, release notes and reference material.
 
 ---
 

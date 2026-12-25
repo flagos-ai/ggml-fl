@@ -1,6 +1,6 @@
 # 测试
 
-`ggml-fl` 的真机测试面向云端 SpacemiT K3，使用 SPERT 0.7.2 和原版 `llama.cpp b13186`。Iluvatar CoreX 仍在开发中（WIP），本轮仅做主机模拟。完整的用例选择、命令与判据见上游 [测试指南](https://github.com/flagos-ai/ggml-fl/blob/main/TESTING.md)。
+当前仓库固定使用 llama.cpp `v1.2.0`（`b13368`）。FlagOS 2.3 最初的真机验收在云端 SpacemiT K3 上完成，使用 SPERT 0.7.2 和原版 llama.cpp `b13186`。Iluvatar CoreX 仍在开发中（WIP），本轮仅做主机模拟。完整的用例选择、命令与判据见上游 [测试指南](https://github.com/flagos-ai/ggml-fl/blob/main/TESTING_cn.md)。
 
 ## 验收脚本
 
@@ -36,4 +36,4 @@ python3 ggml-fl/providers/iluvatar/tools/iluvatar_check.py \
 
 ## CI 覆盖
 
-自动化检查分三层。主机 CI 在推送到 `main`、提交 PR 或手动触发时，于 Ubuntu 与 macOS 上模拟双后端，检查核心、插件 ABI、注册表、目标、动态加载及两个设备的 ADD 用例；K3 模拟设备的全套检查仅在 Linux 运行。主机 CI 通过后，K3 快速 CI 在 K3 真机上执行核心检查、设备枚举与 `--quick` 套件，无需模型。K3 深度验收在推送到 `main` 或手动触发时运行 Qwen3 0.6B / 4B `Q4_0`（默认 TG128），推送时使用 `--fast-ppl`，手动触发可选模型并跑完整模式，有正式基线时另测回归。两个主机平台均运行 SpacemiT 执行器的主机与模拟 SPERT 检查。完整任务表见上游 [测试指南](https://github.com/flagos-ai/ggml-fl/blob/main/TESTING.md) 的 CI 覆盖一节，实测结果按[结果记录表](https://github.com/flagos-ai/ggml-fl/blob/main/docs/spacemit-k3-test-results.csv)逐行登记。
+自动化检查分三层。主机 CI 在推送到 `main`、提交 PR 或手动触发时，于 Ubuntu 与 macOS 上模拟双后端，检查核心、插件 ABI、注册表、目标、动态加载及两个设备的 ADD 用例；K3 模拟设备的全套检查仅在 Linux 运行。主机 CI 通过后，K3 快速 CI 在 K3 真机上执行核心检查、设备枚举与 `--quick` 套件，无需模型。K3 深度验收在推送到 `main` 或手动触发时运行 Qwen3 0.6B / 4B `Q4_0`（默认 TG128），推送时使用 `--fast-ppl`，手动触发可选模型并跑完整模式，有正式基线时另测回归。两个主机平台均运行 SpacemiT 执行器的主机与模拟 SPERT 检查。完整任务表见上游 [测试指南](https://github.com/flagos-ai/ggml-fl/blob/main/TESTING_cn.md) 的 CI 覆盖一节，实测结果按[结果记录表](https://github.com/flagos-ai/ggml-fl/blob/main/docs/spacemit-k3-test-results.csv)逐行登记。

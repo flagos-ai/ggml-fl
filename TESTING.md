@@ -255,7 +255,7 @@ PY
 | K3 quick CI | After Host CI passes | Core checks, device enumeration and `--quick` on K3 hardware without a model |
 | [K3 deep acceptance](.github/workflows/spacemit-acceptance.yml) | Push to `main` or manual dispatch | Qwen3 0.6B and 4B Q4_0, default TG128. Pushes run both with `--fast-ppl`. Manual dispatch allows model selection and runs the full accuracy checks. An approved baseline enables regression checks |
 
-Both host platforms run `flagos-check-spacemit-exec-host` for synchronization errors and executor reuse and `flagos-check-spacemit-exec-spert` for mock SPERT, TCM changes and launch failures. With both simulated devices enabled and Python 3 detected, the 9 local `ctest -L flagos` checks include `flagos-check-spacemit-tool`. Host CI does not run that Python test. Without K3, follow the [host build example](docs/en/quick-start.md) to run CTest and ADD. Verify that all cases pass and both simulated devices appear.
+Both host platforms run `flagos-check-spacemit-exec-host` for synchronization errors and executor reuse and `flagos-check-spacemit-exec-spert` for mock SPERT, TCM changes and launch failures. With both simulated devices enabled and Python 3 detected, the 9 local `ctest -L flagos` checks include `flagos-check-spacemit-tool`. Host CI does not run that Python test. Without K3, follow the [host build example](docs/ggml_fl_en/quick-start.md) to run CTest and ADD. Verify that all cases pass and both simulated devices appear.
 
 ## 10. Recording and reporting results
 
