@@ -4,7 +4,7 @@ ggml-fl v0.1.0 hardware acceptance covered cloud SpacemiT K3 only. The Iluvatar 
 
 ## ggml-fl v0.1.0 on cloud SpacemiT K3
 
-Measured for ggml-fl v0.1.0 (2026-12-22) with SPERT 0.7.2 and `llama.cpp b13186`. The quick suite passed 59/59 checks and the separate model checks passed 60/60 across four models. Both 4B runs checked cache behavior and four-slot functionality, leaving concurrent performance unmeasured; the original model acceptance runs skipped cache and server checks for both 35B variants. The single-slot measurements below were separate.
+The FlagOS 2.3 measurements on 2026-12-22 used ggml-fl revision `5e89a45`, SPERT 0.7.2 and llama.cpp `b13186`. The quick suite passed 59/59 checks and the separate model checks passed 60/60 across four models. Both 4B runs checked cache behavior and four-slot functionality, leaving concurrent performance unmeasured; the original model acceptance runs skipped cache and server checks for both 35B variants. The single-slot measurements below were separate.
 
 **Throughput gain over stock `llama.cpp` on the same board's CPU.** `llama-bench` used eight threads, Flash Attention and an empty context with three repetitions and microbatch 128. PP128 processes 128 prompt tokens. TG32 generates 32 tokens in a separate test. Both sides used `-lm none` for 4B and lazy mmap for 35B.
 
