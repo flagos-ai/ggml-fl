@@ -11,7 +11,7 @@
 
 <p align="center"><b>Hardware acceleration for llama.cpp in the FlagOS ecosystem</b></p>
 
-ggml-fl is an out-of-tree backend for ggml, built on top of [FlagOS](https://flagos.io), a unified open-source AI system software stack. For how to build and run it, see the [ggml-fl Overview](docs/ggml_fl_en/overview.md) in the `docs` folder.
+ggml-fl is an out-of-tree backend for ggml, built on top of [FlagOS](https://flagos.io), a unified open-source AI system software stack. For how to build and run it, see the [ggml-fl Overview](https://cheng874.github.io/docs/ggml_fl_en/overview/overview.html) in the user manual.
 
 With ggml-fl, you keep `llama.cpp`'s own inference tools on hardware the FlagOS ecosystem supports: load a GGUF model, generate text locally with `llama-completion`, or serve requests through `llama-server`.
 
@@ -48,7 +48,7 @@ The architectural contract is the **plugin boundary**: `libggml-fl.so` links zer
 
 # Features
 
-ggml-fl provides the capabilities below; each is covered in detail on the manual's [Features](docs/ggml_fl_en/features.md) page.
+ggml-fl provides the capabilities below; each is covered in detail on the manual's [Features](https://cheng874.github.io/docs/ggml_fl_en/overview/features.html) page.
 
 - **Drop-in backend for stock llama.cpp**
 - **Plugin boundary with zero vendor SDKs in the core**
@@ -83,7 +83,7 @@ ggml-fl loads standard GGUF files through `llama.cpp`; which architectures run o
 | Qwen4-35B-A3B | QSA + hybrid GDN + MoE | `Q4_0`, `Q4_K_M` | SpacemiT K3 | Measured; MTP replay functional at `splits = 1` |
 | OLMoE-1B-7B | MoE | `Q4_0` | Iluvatar BI-V150 | Measured |
 
-Dense, hybrid GDN and MoE graphs are all covered; models outside this list run wherever the operators they need are implemented, with the remaining operators executing on `ggml-cpu`. Weight types, SpacemiT K3 load-time weight conversion and operator coverage are on the manual's [Supported hardware, models and operators](docs/ggml_fl_en/supported-hardware.md) page.
+Dense, hybrid GDN and MoE graphs are all covered; models outside this list run wherever the operators they need are implemented, with the remaining operators executing on `ggml-cpu`. Weight types, SpacemiT K3 load-time weight conversion and operator coverage are on the manual's [Supported hardware, models and operators](https://cheng874.github.io/docs/ggml_fl_en/overview/supported-hardware.html) page.
 
 # Getting Started
 
@@ -265,7 +265,7 @@ cmake --build "$build"
 cmake --install "$build" --prefix "$prefix"
 ```
 
-Core and provider switches are listed in the manual's [Runtime configuration](docs/ggml_fl_en/runtime-configuration.md); acceptance harnesses and pass criteria are in [TESTING.md](TESTING.md).
+Core and provider switches are listed in the manual's [Runtime configuration](https://cheng874.github.io/docs/ggml_fl_en/user_guide/runtime-configuration.html); acceptance harnesses and pass criteria are in [TESTING.md](TESTING.md).
 
 # Performance
 
@@ -319,11 +319,11 @@ Historical `llama-server` measurements (2026-12) on BI-V150 hardware at `FlagOS:
 
 Three earlier model acceptance runs on BI-V150 hardware passed 96/96 checks across seven configurations. The cold-start serving runs above were counted separately.
 
-Full results, reproduction commands and earlier K3 serving and acceptance runs are in the manual's [Performance](docs/ggml_fl_en/performance.md) page and in the repository reports: [K3 benchmarks](docs/spacemit-k3-benchmarks.md), [BI-V150 benchmarks](docs/iluvatar-biv150-benchmarks.md), [K3 model results](docs/spacemit-qwen4-results.md).
+Full results, reproduction commands and earlier K3 serving and acceptance runs are in the manual's [Performance](https://cheng874.github.io/docs/ggml_fl_en/user_guide/performance.html) page and in the repository reports: [K3 benchmarks](docs/spacemit-k3-benchmarks.md), [BI-V150 benchmarks](docs/iluvatar-biv150-benchmarks.md), [K3 model results](docs/spacemit-qwen4-results.md).
 
 # Documentation
 
-The [full user manual](docs/ggml_fl_en/index.md) — getting started, overview, user guide, release notes and reference — is in the `docs` folder.
+The full user manual — getting started, overview, user guide, release notes and reference — is published at <https://cheng874.github.io/docs/ggml_fl_en/index.html>.
 
 ---
 

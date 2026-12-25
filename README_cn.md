@@ -11,7 +11,7 @@
 
 <p align="center"><b>面向 FlagOS 生态的 llama.cpp 硬件加速后端</b></p>
 
-ggml-fl 是 ggml 的树外（out-of-tree）后端，构建在 [FlagOS](https://flagos.io) 这一统一的开源 AI 系统软件栈之上。构建与运行方式见 `docs` 目录下的 [ggml-fl 概览](docs/ggml_fl_zh/overview.md)。
+ggml-fl 是 ggml 的树外（out-of-tree）后端，构建在 [FlagOS](https://flagos.io) 这一统一的开源 AI 系统软件栈之上。构建与运行方式见用户手册的 [ggml-fl 概览](https://cheng874.github.io/docs/ggml_fl_zh/overview/overview.html)。
 
 借助 ggml-fl，用户可以在 FlagOS 生态支持的硬件上沿用 llama.cpp 的推理工具，加载 GGUF 模型，用 `llama-completion` 在本地生成文本，或通过 `llama-server` 提供推理服务。
 
@@ -50,7 +50,7 @@ ggml-fl 是一个树外后端，可在 llama.cpp 源码树之外独立构建。�
 
 # 特性
 
-ggml-fl 提供以下能力，逐条细节见用户手册的[特性](docs/ggml_fl_zh/features.md)页。
+ggml-fl 提供以下能力，逐条细节见用户手册的[特性](https://cheng874.github.io/docs/ggml_fl_zh/overview/features.html)页。
 
 - **原版 `llama.cpp` 即插即用**
 - **核心零厂商 SDK 依赖的插件边界**
@@ -88,7 +88,7 @@ ggml-fl 通过 `llama.cpp` 加载标准 GGUF 文件；某个架构能否在厂�
 
 稠密、混合 GDN 与 MoE 三类计算图均已覆盖；不在表内的模型只要所需算子在厂商插件上已实现即可运行，其余算子由 `ggml-cpu` 执行。
 
-权重类型、SpacemiT K3 加载期权重转换与算子覆盖见用户手册的[支持的硬件、模型与算子](docs/ggml_fl_zh/supported-hardware.md)页。
+权重类型、SpacemiT K3 加载期权重转换与算子覆盖见用户手册的[支持的硬件、模型与算子](https://cheng874.github.io/docs/ggml_fl_zh/overview/supported-hardware.html)页。
 
 # 快速入门
 
@@ -276,7 +276,7 @@ cmake --build "$build"
 cmake --install "$build" --prefix "$prefix"
 ```
 
-核心与厂商开关见用户手册的[运行时配置](docs/ggml_fl_zh/runtime-configuration.md)；验收脚本与通过标准见 [TESTING_cn.md](TESTING_cn.md)。
+核心与厂商开关见用户手册的[运行时配置](https://cheng874.github.io/docs/ggml_fl_zh/user_guide/runtime-configuration.html)；验收脚本与通过标准见 [TESTING_cn.md](TESTING_cn.md)。
 
 # 性能
 
@@ -330,11 +330,11 @@ cmake --install "$build" --prefix "$prefix"
 
 此前在 BI-V150 真机上对七种模型配置做了三轮模型验收，共通过 96/96 项检查。上表的冷启动服务测试单独统计。
 
-完整结果、复现命令与此前 K3 服务与验收实测见用户手册的[性能](docs/ggml_fl_zh/performance.md)页，以及仓库报告：[K3 基准](docs/spacemit-k3-benchmarks.md)、[BI-V150 基准](docs/iluvatar-biv150-benchmarks.md)、[K3 模型实测](docs/spacemit-qwen4-results.md)。
+完整结果、复现命令与此前 K3 服务与验收实测见用户手册的[性能](https://cheng874.github.io/docs/ggml_fl_zh/user_guide/performance.html)页，以及仓库报告：[K3 基准](docs/spacemit-k3-benchmarks.md)、[BI-V150 基准](docs/iluvatar-biv150-benchmarks.md)、[K3 模型实测](docs/spacemit-qwen4-results.md)。
 
 # 文档
 
-[完整用户手册](docs/ggml_fl_zh/index.md)包括快速入门、概览、用户指南、发布说明与参考资料。
+完整用户手册——快速入门、概览、用户指南、发布说明与参考资料——发布在 <https://cheng874.github.io/docs/ggml_fl_zh/index.html>。
 
 ---
 

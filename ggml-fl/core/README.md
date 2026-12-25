@@ -133,7 +133,7 @@ overflow-safe bounds, and non-overlapping same-buffer ranges, returning
   (no fallback).
 
 For provider-specific switches handled in `providers/<vendor>/`, see
-[Runtime configuration](../../docs/ggml_fl_en/runtime-configuration.md).
+[Runtime configuration](https://cheng874.github.io/docs/ggml_fl_en/user_guide/runtime-configuration.html).
 
 ## Deferred Scope (Future Stages)
 
