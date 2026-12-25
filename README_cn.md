@@ -295,7 +295,7 @@ cmake --install "$build" --prefix "$prefix"
 | `Qwen3.6-35B-A3B-UD-Q4_K_M` | +674.46% | +119.13% |
 | `Qwen_Qwen3.6-35B-A3B-Q4_0` | +599.50% | +143.02% |
 
-**4B 在不同起始深度下相对 CPU 的吞吐提升。** 单独运行 `spacemit_check.py --depth`，两种量化各通过 6/6 项检查。微批量为 512，每端每项仅测 1 次。深度 d 以 token 计。深度增加时两端生成均变慢，CPU 降幅更大。
+**4B 在不同起始深度下相对 CPU 的吞吐提升。** 单独运行 `spacemit_check.py --depth`，两种量化各通过 6/6 项检查。微批量为 512，每端每项仅测 1 次。深度 `d` 表示上下文中已有的 token 数。深度增加时两端生成均变慢，CPU 降幅更大。
 
 | 4B 量化 | TG32 d0 | TG32 d1024 | TG32 d4096 | PP512 d4096 |
 | --- | ---: | ---: | ---: | ---: |
@@ -315,11 +315,11 @@ cmake --install "$build" --prefix "$prefix"
 | Q4_0 | 281.64 | 1819.43 | 11.68 / 10.01 / 7.91 |
 | Q4_K_M | 242.78 | 2110.51 | 10.03 / 8.77 / 7.12 |
 
-缓存 4096 个 token、新增 110 个 token 时，Q4_0 和 Q4_K_M 的首条数据延迟中位数分别为 1304.34 和 1422.77 ms，均超过工具的 1 秒参考目标。每种 35B 量化仅测 2 次短请求（d0，新增 4 个 token，生成 32 个），未做提示长度扫描，也未测并发吞吐。另有五项功能检查，均不计入模型验收。
+缓存 4096 个 token、新增 110 个 token 时，`Q4_0` 和 `Q4_K_M` 的首条数据延迟中位数分别为 1304.34 和 1422.77 ms，均超过工具的 1 秒参考目标。每种 35B 量化仅测 2 次短请求（d0，新增 4 个 token，生成 32 个），未做提示长度扫描，也未测并发吞吐。另有五项功能检查，均不计入模型验收。
 
 ## Iluvatar BI-V150 服务
 
-主机模拟只验证集成。以下数据在 Iluvatar BI-V150 真机（`ivcore11`，CoreX 4.5.0，`llama.cpp` `b13186`，`flag_gems==5.3.5`，零 `libcublas`，`-ngl 999 -fa on -ub 1024 --cache-ram 0 --no-cache-prompt --override-kv qwen3.context_length=int:40960`，`g = 1024`，`24/24` 冷启动全部通过，`37/37` 层全卸载，`graph splits = [2]`）上实测。
+2026 年 12 月的 `llama-server` 历史测试使用 `FlagOS:Iluvatar:0` 和 2,812 个 AOT 内核。主机模拟只验证集成。以下数据在 Iluvatar BI-V150 真机（`ivcore11`，CoreX 4.5.0，`llama.cpp` `b13186`，`flag_gems==5.3.5`，零 `libcublas`，`-ngl 999 -fa on -ub 1024 --cache-ram 0 --no-cache-prompt --override-kv qwen3.context_length=int:40960`，`g = 1024`，`24/24` 冷启动全部通过，`37/37` 层全卸载，`graph splits = [2]`）上实测。
 
 | 模型 | 并发 `c` | `TTFT p50 (p=1k / 4k / 32k)` | `TPOT p50 (p=1k / 4k / 32k)` | `单请求速率 (p=1k / 32k)` | `总输出吞吐 (p=1k / 32k)` | 峰值显存 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
