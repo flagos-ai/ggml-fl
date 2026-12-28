@@ -7,8 +7,8 @@ help:
 	@$(SPHINXBUILD) -M help "$(SOURCEDIR)" "$(BUILDDIR)"
 
 html:
-	@PROJECT=en $(SPHINXBUILD) -b html -c . . "$(BUILDDIR)/en"
-	@PROJECT=zh $(SPHINXBUILD) -b html -c . . "$(BUILDDIR)/zh"
+	@PROJECT=ggml_fl_en $(SPHINXBUILD) -b html -c . . "$(BUILDDIR)/en"
+	@PROJECT=ggml_fl_zh $(SPHINXBUILD) -b html -c . . "$(BUILDDIR)/zh"
 
 clean:
 	@rm -rf "$(BUILDDIR)"

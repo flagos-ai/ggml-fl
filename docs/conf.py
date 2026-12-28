@@ -23,7 +23,7 @@ extensions = [
 ]
 
 multiproject_projects = {
-    "en": {
+    "ggml_fl_en": {
         "path": "ggml_fl_en",
         "use_config_file": False,
         "config": {
@@ -32,7 +32,7 @@ multiproject_projects = {
             "language": "en",
         },
     },
-    "zh": {
+    "ggml_fl_zh": {
         "path": "ggml_fl_zh",
         "use_config_file": False,
         "config": {
@@ -52,7 +52,7 @@ if "-b" in sys.argv:
         for project_config in multiproject_projects.values():
             project_config["path"] = "."
 
-project = "ggml-fl Documentation" if docset == "en" else "ggml-fl 文档"
+project = "ggml-fl Documentation" if docset == "ggml_fl_en" else "ggml-fl 文档"
 release = "v0.1.0"
 version = release
 copyright = "2026, FlagOS Community"
@@ -89,7 +89,7 @@ myst_enable_extensions = [
 ]
 myst_heading_anchors = 2
 
-language = "zh_CN" if os.environ.get("PROJECT", "en") == "zh" else "en"
+language = "zh_CN" if os.environ.get("PROJECT", "ggml_fl_en") == "ggml_fl_zh" else "en"
 locale_dirs = [f"{docset}/locale/"]
 gettext_compact = False
 
