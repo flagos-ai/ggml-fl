@@ -1,9 +1,94 @@
 # ggml-fl Documentation
 
-**[Getting Started](getting-started.md)**
+::::{admonition} Using ggml-fl docs with AI coding assistants
+:class: tip flagos-llms-tip flagos-banner-en
 
-- [Release notes](release-notes.md) — Version history of the backend, its providers and their acceptance results.
-- [Overview](overview.md) — ggml-fl is an out-of-tree backend that builds against unmodified `llama.cpp`, built on FlagOS's unified multi-chip backend.
-- [Getting Started](getting-started.md) — Requirements, build and install steps for the backend and its provider plugins, and a first run.
-- [User Guide](user-guide.md) — Load the backend into stock llama.cpp binaries, configure it, test it and measure performance.
-- [Reference](reference.md) — Measurement reports and investigation notes, with links to their upstream sources.
+This documentation provides [`llms.txt`](https://llmstxt.org/), a compact index for AI coding assistants. Add the URL below to Cursor, Claude, Copilot, or another tool that accepts documentation URLs:
+
+```{raw} html
+<div class="flagos-llms-banner">
+  <code class="flagos-llms-url"></code>
+  <button class="flagos-copy-btn" type="button">Copy URL</button>
+</div>
+```
+::::
+
+```{button-ref} getting-started
+:ref-type: myst
+:color: primary
+:class: sd-btn-lg sd-px-4 sd-py-2 sd-fw-bold
+
+Getting Started
+```
+
+## Start here
+
+::::{grid} 1 1 2 2
+:gutter: 2
+:class-container: flagos-home-grid flagos-home-grid-primary
+
+:::{grid-item-card} Run a quick start
+:link: quick-start
+:link-type: doc
+
+Build the host simulator, check device discovery and operator dispatch, then move to real hardware.
+:::
+
+:::{grid-item-card} Install and run ggml-fl
+:link: install
+:link-type: doc
+
+Prepare the toolchain, build a provider plugin and load it into stock llama.cpp binaries.
+:::
+
+::::
+
+```{toctree}
+:caption: Release Notes
+:maxdepth: 1
+:hidden:
+
+Release Notes <release-notes>
+```
+
+```{toctree}
+:caption: Tutorial
+:maxdepth: 1
+:hidden:
+
+Before you begin <getting-started>
+Quick start <quick-start>
+```
+
+```{toctree}
+:caption: How-to guides
+:maxdepth: 1
+:hidden:
+
+User guide <user-guide>
+Installation <install>
+Runtime configuration <runtime-configuration>
+Testing <testing>
+```
+
+```{toctree}
+:caption: Explanation
+:maxdepth: 1
+:hidden:
+
+Overview <overview>
+Features <features>
+Architecture <architecture>
+Supported hardware <supported-hardware>
+Directory layout <directory-layout>
+```
+
+```{toctree}
+:caption: Reference
+:maxdepth: 1
+:hidden:
+
+Requirements <requirements>
+Performance <performance>
+Reports and data <reference>
+```

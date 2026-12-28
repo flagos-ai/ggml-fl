@@ -1,0 +1,8 @@
+sphinx==8.2.3
+myst-parser
+sphinx-multiproject==1.0.0
+sphinx-book-theme~=1.1
+sphinx-design
+sphinx-copybutton
+sphinxext.opengraph~=0.13.0
+sphinx-llm>=0.2.1
