@@ -53,22 +53,18 @@
 
 ```{toctree}
 :caption: Tutorial 教程
-:maxdepth: 1
+:maxdepth: 2
 :hidden:
 
-开始之前 <getting-started>
-快速开始 <quick-start>
+入门指南 <getting-started>
 ```
 
 ```{toctree}
 :caption: How-to 操作指南
-:maxdepth: 1
+:maxdepth: 2
 :hidden:
 
 用户指南 <user-guide>
-安装 <install>
-运行时配置 <runtime-configuration>
-测试 <testing>
 ```
 
 ```{toctree}
@@ -88,7 +84,5 @@
 :maxdepth: 1
 :hidden:
 
-环境要求 <requirements>
-性能 <performance>
 测量报告与数据 <reference>
 ```

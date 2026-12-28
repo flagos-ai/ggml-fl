@@ -53,22 +53,18 @@ Release Notes <release-notes>
 
 ```{toctree}
 :caption: Tutorial
-:maxdepth: 1
+:maxdepth: 2
 :hidden:
 
-Before you begin <getting-started>
-Quick start <quick-start>
+Getting Started <getting-started>
 ```
 
 ```{toctree}
 :caption: How-to guides
-:maxdepth: 1
+:maxdepth: 2
 :hidden:
 
 User guide <user-guide>
-Installation <install>
-Runtime configuration <runtime-configuration>
-Testing <testing>
 ```
 
 ```{toctree}
@@ -88,7 +84,5 @@ Directory layout <directory-layout>
 :maxdepth: 1
 :hidden:
 
-Requirements <requirements>
-Performance <performance>
 Reports and data <reference>
 ```
