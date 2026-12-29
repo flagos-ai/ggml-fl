@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import os
 import sys
 
 try:
@@ -29,7 +28,6 @@ multiproject_projects = {
         "config": {
             "project": "ggml-fl Documentation",
             "html_title": "ggml-fl Documentation",
-            "language": "en",
         },
     },
     "ggml_fl_zh": {
@@ -38,7 +36,6 @@ multiproject_projects = {
         "config": {
             "project": "ggml-fl 文档",
             "html_title": "ggml-fl 文档",
-            "language": "zh_CN",
         },
     },
 }
@@ -52,7 +49,7 @@ if "-b" in sys.argv:
         for project_config in multiproject_projects.values():
             project_config["path"] = "."
 
-project = "ggml-fl Documentation" if docset == "ggml_fl_en" else "ggml-fl 文档"
+project = multiproject_projects[docset]["config"]["project"]
 release = "v0.1.0"
 version = release
 copyright = "2026, FlagOS Community"
@@ -89,7 +86,7 @@ myst_enable_extensions = [
 ]
 myst_heading_anchors = 2
 
-language = "zh_CN" if os.environ.get("PROJECT", "ggml_fl_en") == "ggml_fl_zh" else "en"
+language = "zh_CN" if docset == "ggml_fl_zh" else "en"
 locale_dirs = [f"{docset}/locale/"]
 gettext_compact = False
 
@@ -104,11 +101,12 @@ html_theme = "sphinx_book_theme"
 html_static_path = ["_static"]
 html_css_files = ["css/custom.css"]
 html_js_files = ["js/custom.js"]
-html_title = "ggml-fl Documentation" if docset == "en" else "ggml-fl 文档"
+html_title = project
 html_theme_options = {
     "home_page_in_toc": True,
     "navbar_persistent": [],
     "repository_url": "https://github.com/flagos-ai/ggml-fl",
+    "path_to_docs": f"docs/{docset}",
     "use_download_button": False,
     "use_edit_page_button": True,
     "use_repository_button": True,
