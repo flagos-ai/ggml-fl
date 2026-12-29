@@ -1,11 +1,9 @@
 document.addEventListener("DOMContentLoaded", () => {
-  const contentRoot = document.documentElement.getAttribute("data-content_root");
-  if (contentRoot) {
-    const llmsUrl = new URL("llms.txt", new URL(contentRoot, window.location.href)).href;
-    document.querySelectorAll(".flagos-llms-url").forEach((code) => {
-      code.textContent = llmsUrl;
-    });
-  }
+  const contentRoot = new URL(document.documentElement.getAttribute("data-content_root") || "./", window.location.href);
+  const llmsUrl = new URL("llms.txt", contentRoot).href;
+  document.querySelectorAll(".flagos-llms-url").forEach((code) => {
+    code.textContent = llmsUrl;
+  });
 
   document.querySelectorAll(".flagos-copy-btn").forEach((button) => {
     button.addEventListener("click", async () => {
@@ -26,8 +24,10 @@ document.addEventListener("DOMContentLoaded", () => {
   const heading = article && article.querySelector("h1");
   if (!heading) return;
 
-  const pagePath = window.location.pathname.replace(/\/$/, "").replace(/\.html$/, "");
-  const markdownUrl = `${pagePath}.md`;
+  // Sphinx names the homepage "index" even when its URL ends in a slash.
+  const pageName = DOCUMENTATION_OPTIONS.pagename;
+  if (!pageName || pageName === "search" || pageName === "genindex") return;
+  const markdownUrl = new URL(`${pageName}.md`, contentRoot).href;
   const isChinese = document.documentElement.lang.toLowerCase().startsWith("zh");
   const labels = isChinese
     ? { copy: "复制给 LLM", copied: "已复制！", failed: "复制失败", view: "查看 Markdown" }
